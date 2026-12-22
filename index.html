@@ -559,7 +559,7 @@ input.i.sm{padding:6px 8px;min-height:0;max-width:130px}
 // ============ CONFIGURACIÓN ============
 // La dirección del servidor se configura en config.js (más fácil de editar en GitHub).
 const API_URL = String(window.API_URL || '');
-const VERSION_APP = '1.0.0';
+const VERSION_APP = '1.0.1';
 // Modo de lectura: 'normal' o 'grande'. Lo elige cada persona y queda en el dispositivo.
 function modoLectura() { try { return localStorage.getItem('hys_modo') === 'grande' ? 'grande' : 'normal'; } catch (e) { return 'normal'; } }
 function setModoLectura(m) { try { localStorage.setItem('hys_modo', m); } catch (e) {} document.documentElement.classList.toggle('big', m === 'grande'); }
@@ -1753,7 +1753,7 @@ function vLogin(app) {
   const disp = (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'PC') + ' · ' + new Date().toLocaleDateString('es-AR');
   const pintar = (err, info) => {
     const p = st.paso;
-    app.innerHTML = `<div class="loginbox"><div class="logo">✓</div><h1>Higiene y Seguridad</h1><p class="muted" style="margin-top:-6px">Higiene y Seguridad · FLENI Escobar</p>
+    app.innerHTML = `<div class="loginbox"><div class="logo">✓</div><h1>Higiene y Seguridad</h1><p class="muted" style="margin-top:-6px">FLENI Escobar</p>
       <form id="f" class="card" autocomplete="on">
         ${p === 'mail' ? `<label class="f">Tu mail de FLENI</label><input class="i" id="m" type="email" inputmode="email" autocomplete="username" required value="${h(st.mail)}">
           <button class="btn block" style="margin-top:14px">Continuar</button>` : ''}
@@ -1770,7 +1770,8 @@ function vLogin(app) {
         ${info ? `<p class="small" style="color:var(--ok);font-weight:600">${h(info)}</p>` : ''}
         ${err ? `<div class="err">${h(err)}</div>` : ''}
       </form><button type="button" class="bigswitch" id="modo">${modoLectura() === 'grande' ? 'Aa  Volver a letra normal' : 'Aa  Ver con letra grande'}</button>
-      <p class="small muted" style="text-align:center">v${VERSION_APP}</p></div>`;
+      <p class="small muted" style="text-align:center">v${VERSION_APP} · <a href="#" id="srv">Cambiar la dirección del servidor</a></p></div>`;
+    $('#srv').onclick = ev => { ev.preventDefault(); if (!confirm('¿Volver a cargar la dirección del servidor (la URL que termina en /exec)?')) return; localStorage.removeItem('hys_api'); location.href = location.pathname; };
     $('#modo').onclick = () => { setModoLectura(modoLectura() === 'grande' ? 'normal' : 'grande'); pintar(err, info); };
     const f = $('#f'), btn = f.querySelector('button');
     const q = (s, fn) => { const x = $(s); if (x) x.onclick = e => { e.preventDefault(); fn(); }; };
@@ -1784,7 +1785,7 @@ function vLogin(app) {
         else if (p === 'clave') entrar(await api('auth_clave', { mail: st.mail, clave: $('#c').value, disp: disp }));
         else if (p === 'codigo') { const r = await api('auth_codigo', { mail: st.mail, codigo: $('#k').value }); st.permiso = r.permiso; st.paso = 'nueva'; pintar(); }
         else if (p === 'nueva') { if ($('#p1').value !== $('#p2').value) throw new Error('Las claves no coinciden.'); entrar(await api('auth_nueva_clave', { permiso: st.permiso, clave: $('#p1').value, disp: disp })); }
-      } catch (er) { pintar(er.red ? 'Sin conexión: para ingresar hace falta señal.' : er.message); }
+      } catch (er) { pintar(er.red ? (navigator.onLine === false ? 'Sin conexión: para ingresar hace falta señal.' : 'No pude comunicarme con el servidor (' + er.message + ') Revisá la dirección del servidor y que la implementación tenga acceso "Cualquier persona".') : er.message); }
     };
   };
   pintar();
